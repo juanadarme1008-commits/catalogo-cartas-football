@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardMarket - Catálogo de Jugadores</title>
+    <meta name="description" content="El mejor mercado para coleccionar e intercambiar cartas de jugadores premium.">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fa-solid fa-diamond"></i>
+                <span>CARTAS PREMIUM FC 25</span>
+            </div>
+
+            <div class="search-bar">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Buscar jugador, equipo...">
+            </div>
+
+            <nav class="nav-links">
+                <a href="#home" class="nav-link"><i class="fa-solid fa-sliders"></i></a>
+                <a href="#profile" class="nav-link"><img src="https://i.pravatar.cc/150?img=11" alt="User Profile"
+                        class="avatar"></a>
+                <button id="cartBtn" class="cart-btn" aria-label="Abrir carrito">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cartBadge" class="cart-badge">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- SPA Views Container -->
+    <main id="app-container">
+        <!-- Views will be injected here by router.js -->
+    </main>
+
+    <!-- Cart Drawer (Overlay) -->
+    <div id="cartDrawerOverlay" class="cart-overlay hidden">
+        <aside class="cart-drawer">
+            <div class="cart-header">
+                <button id="closeCartBtn" class="close-btn"><i class="fa-solid fa-times"></i></button>
+            </div>
+
+            <div id="cartItemsContainer" class="cart-items">
+                <!-- Cart items injected here -->
+            </div>
+
+            <div class="cart-footer">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">$0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Impuestos Estimados</span>
+                    <span id="cartTax">$0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span id="cartTotal">$0.00</span>
+                </div>
+
+                <a href="#checkout" class="checkout-btn btn-primary"
+                    style="text-decoration:none; text-align:center;">Proceder al Pago</a>
+                <button id="continueShoppingBtn" class="continue-btn btn-secondary">Seguir Comprando</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-col brand-col">
+                <div class="logo">
+                    <i class="fa-solid fa-diamond"></i>
+                    <span>CardMarket</span>
+                </div>
+                <p>El mercado definitivo para coleccionar e intercambiar cartas de jugadores premium.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Soporte</h4>
+                <a href="#">Centro de Ayuda</a>
+                <a href="#">Política de Devoluciones</a>
+                <a href="#contact">Contáctenos</a>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <a href="#">Términos de Servicio</a>
+                <a href="#">Política de Privacidad</a>
+                <a href="#">Ajustes de Cookies</a>
+            </div>
+            <div class="footer-col connect-col">
+                <h4>Redes Sociales</h4>
+                <div class="social-links">
+                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 CardMarket. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Templates for Views -->
+    <template id="dashboard-view-template">
+        <section class="dashboard-section">
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <i class="fa-solid fa-filter"></i>
+                    <span class="filter-label">Filtros:</span>
+
+                    <select id="rarityFilter" class="custom-select">
+                        <option value="all">Todas</option>
+                        <option value="Legendary">Legendary</option>
+                        <option value="Epic">Epic</option>
+                        <option value="Rare">Rare</option>
+                    </select>
+
+                    <select id="teamFilter" class="custom-select">
+                        <option value="all">Todos los Equipos</option>
+                        <!-- Teams injected dynamically -->
+                    </select>
+                </div>
+
+                <div class="filter-group price-filter">
+                    <span>Precio: <span id="priceRangeLabel">$0 - $200</span></span>
+                    <input type="range" id="priceRange" min="0" max="200" value="200" class="range-slider">
+                </div>
+
+                <div class="filter-group sort-group">
+                    <i class="fa-solid fa-arrow-down-up-across-line"></i>
+                    <select id="sortSelect" class="custom-select sort-select">
+                        <option value="rating-desc">Rating: Mayor a Menor</option>
+                        <option value="rating-asc">Rating: Menor a Mayor</option>
+                        <option value="price-desc">Precio: Mayor a Menor</option>
+                        <option value="price-asc">Precio: Menor a Mayor</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="catalog-header">
+                <div>
+                    <h1>Catálogo de Jugadores</h1>
+                    <p>Explora y colecciona las mejores cartas del mercado actual.</p>
+                </div>
+                <div class="results-count">
+                    Mostrando <span id="resultsNumber">0</span> cartas encontradas
+                </div>
+            </div>
+
+            <div id="catalogGrid" class="catalog-grid">
+                <!-- Player cards injected here -->
+            </div>
+
+            <div class="load-more-container">
+                <button class="btn-secondary load-more">Cargar más cartas</button>
+            </div>
+        </section>
+    </template>
+
+    <template id="home-view-template">
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1>DESCUBRE TU<br><span style="color: #b38600;">JUGADOR IDEAL</span></h1>
+                <p>El mejor lugar para encontrar tus cartas favoritas. Sumérgete en el mercado premium de fútbol y construye el equipo de tus sueños con nuestra colección exclusiva.</p>
+                <a href="#profile" class="btn-hero">Empezar Ahora</a>
+            </div>
+            <div class="hero-bg-wrapper">
+                <svg class="hero-wave" viewBox="0 0 100 1000" preserveAspectRatio="none">
+                    <path fill="#fcfcfc" d="M0,0 L0,1000 L100,1000 C30,700 120,300 100,0 Z"></path>
+                </svg>
+                <div class="hero-image" style="background-image: url('./imagenes/vini.jpeg')"></div>
+            </div>
+        </section>
+    </template>
+
+    <template id="profile-view-template">
+        <!-- Banner -->
+        <section class="checkout-banner">
+            <div class="banner-content">
+                <i class="fa-solid fa-user banner-icon"></i>
+                <h2>Perfil</h2>
+                <div class="breadcrumbs">
+                    <a href="#home">Inicio</a> <i class="fa-solid fa-chevron-right"></i> <span style="text-transform: capitalize;">Perfil</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Profile Section -->
+        <section class="contact-section">
+            <div class="contact-container" id="profileContainer" style="display: block; max-width: 600px; margin: 0 auto;">
+                <!-- Content injected here by JS depending on auth state -->
+            </div>
+        </section>
+        
+        <!-- Features Bottom Section (Reused) -->
+        <section class="features-section">
+            <div class="feature-item">
+                <i class="fa-solid fa-trophy"></i>
+                <div class="feature-text">
+                    <h4>High Quality</h4>
+                    <p>crafted from top materials</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-check-circle"></i>
+                <div class="feature-text">
+                    <h4>Warranty Protection</h4>
+                    <p>Over 2 years</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-box-open"></i>
+                <div class="feature-text">
+                    <h4>Free Shipping</h4>
+                    <p>Order over 150 $</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-headset"></i>
+                <div class="feature-text">
+                    <h4>24 / 7 Support</h4>
+                    <p>Dedicated support</p>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="checkout-view-template">
+        <!-- Banner -->
+        <section class="checkout-banner">
+            <div class="banner-content">
+                <i class="fa-solid fa-diamond banner-icon"></i>
+                <h2>formulario de compras</h2>
+                <div class="breadcrumbs">
+                    <a href="#home">Inicio</a> <i class="fa-solid fa-chevron-right"></i> <span
+                        style="text-transform: capitalize;">formulario de compras</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Checkout Section -->
+        <section class="checkout-section">
+            <div class="checkout-container">
+                <!-- Billing Details Form -->
+                <div class="billing-details">
+                    <h3>Detalles de Facturación</h3>
+                    <form id="checkoutForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName">Nombre</label>
+                                <input type="text" id="firstName" name="firstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName">Apellidos</label>
+                                <input type="text" id="lastName" name="lastName" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="companyName">Nombre de la Empresa (Opcional)</label>
+                            <input type="text" id="companyName" name="companyName">
+                        </div>
+                        <div class="form-group">
+                            <label for="country">País / Región</label>
+                            <select id="country" name="country" class="custom-select" required>
+                                <option value="Sri Lanka">Sri Lanka</option>
+                                <option value="Mexico">México</option>
+                                <option value="Spain">España</option>
+                                <option value="Argentina">Argentina</option>
+                                <option value="Colombia">Colombia</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="street">Dirección</label>
+                            <input type="text" id="street" name="street" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="town">Ciudad</label>
+                            <input type="text" id="town" name="town" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="province">Provincia</label>
+                            <select id="province" name="province" class="custom-select" required>
+                                <option value="Western Province">Provincia Occidental</option>
+                                <option value="Buenos Aires">Buenos Aires</option>
+                                <option value="CDMX">CDMX</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="zipCode">Código Postal</label>
+                            <input type="text" id="zipCode" name="zipCode" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Teléfono</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Correo Electrónico</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="additionalInfo" name="additionalInfo" placeholder="Información Adicional"
+                                rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="order-summary">
+                    <div class="order-table">
+                        <div class="order-header">
+                            <span>Producto</span>
+                            <span>Subtotal</span>
+                        </div>
+                        <div id="checkoutItemsList" class="order-items">
+                            <!-- Items injected here by JS, fallback placeholder below -->
+                            <div class="order-item-row">
+                                <span class="item-name">Asgaard sofa <span class="item-qty">x 1</span></span>
+                                <span class="item-price">Rs. 250,000.00</span>
+                            </div>
+                        </div>
+                        <div class="order-subtotal">
+                            <span>Subtotal</span>
+                            <span id="checkoutSubtotal">Rs. 250,000.00</span>
+                        </div>
+                        <div class="order-total">
+                            <span>Total</span>
+                            <span id="checkoutTotal" class="total-price">Rs. 250,000.00</span>
+                        </div>
+                    </div>
+
+                    <div class="payment-methods">
+                        <div class="payment-option">
+                            <input type="radio" id="bankTransfer" name="paymentMethod" value="bank" checked>
+                            <label for="bankTransfer"><strong>Transferencia Bancaria Directa</strong></label>
+                            <p class="payment-desc">Realiza tu pago directamente en nuestra cuenta bancaria. Por favor usa tu ID del Pedido como referencia de pago. Tu pedido no será enviado hasta que los fondos se hayan liquidado en nuestra cuenta.</p>
+                        </div>
+                        <div class="payment-option">
+                            <input type="radio" id="cashOnDelivery" name="paymentMethod" value="cash">
+                            <label for="cashOnDelivery">Pago Contra Entrega</label>
+                        </div>
+
+                        <p class="privacy-notice">
+                            Tus datos personales se utilizarán para respaldar tu experiencia en todo este sitio web, para administrar el acceso a tu cuenta y para otros fines descritos en nuestra <strong>política de privacidad</strong>.
+                        </p>
+
+                        <button type="button" class="btn-secondary place-order-btn" id="placeOrderBtn">Realizar Pedido</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Bottom Section -->
+        <section class="features-section">
+            <div class="feature-item">
+                <i class="fa-solid fa-trophy"></i>
+                <div class="feature-text">
+                    <h4>Alta Calidad</h4>
+                    <p>Hecho con los mejores materiales</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-check-circle"></i>
+                <div class="feature-text">
+                    <h4>Garantía</h4>
+                    <p>Más de 2 años</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-box-open"></i>
+                <div class="feature-text">
+                    <h4>Envío Gratis</h4>
+                    <p>En pedidos mayores a $150</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-headset"></i>
+                <div class="feature-text">
+                    <h4>Soporte 24 / 7</h4>
+                    <p>Soporte dedicado</p>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="contact-view-template">
+        <!-- Banner -->
+        <section class="checkout-banner">
+            <div class="banner-content">
+                <i class="fa-solid fa-diamond banner-icon"></i>
+                <h2>Contact</h2>
+                <div class="breadcrumbs">
+                    <a href="#home">Inicio</a> <i class="fa-solid fa-chevron-right"></i> <span>Contact</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Contact Section -->
+        <section class="contact-section">
+            <div class="contact-header">
+                <h3>Ponte en Contacto Con Nosotros</h3>
+                <p>Para más información sobre nuestros productos y servicios, no dudes en enviarnos un correo electrónico. Nuestro personal siempre estará ahí para ayudarte.</p>
+            </div>
+
+            <div class="contact-container">
+                <!-- Contact Info Info -->
+                <div class="contact-info">
+                    <div class="info-item">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <div class="info-text">
+                            <h4>Dirección</h4>
+                            <p>236 5th SE Avenue, New York NY10000, Estados Unidos</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fa-solid fa-phone"></i>
+                        <div class="info-text">
+                            <h4>Teléfono</h4>
+                            <p>Celular: +(84) 546-6789<br>Línea Directa: +(84) 456-6789</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fa-solid fa-clock"></i>
+                        <div class="info-text">
+                            <h4>Horario de Atención</h4>
+                            <p>Lunes-Viernes: 9:00 - 22:00<br>Sábado-Domingo: 9:00 - 21:00</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="contact-form">
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label for="contactName">Tu Nombre</label>
+                            <input type="text" id="contactName" name="contactName" placeholder="Ej. Juan Pérez" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactEmail">Correo Electrónico</label>
+                            <input type="email" id="contactEmail" name="contactEmail" placeholder="juan@correo.com"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contactSubject">Asunto</label>
+                            <input type="text" id="contactSubject" name="contactSubject"
+                                placeholder="Esto es opcional">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactMessage">Mensaje</label>
+                            <textarea id="contactMessage" name="contactMessage" placeholder="¡Hola! Me gustaría preguntar sobre..."
+                                rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary submit-contact-btn">Enviar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Bottom Section (Reused from Checkout) -->
+        <section class="features-section">
+            <div class="feature-item">
+                <i class="fa-solid fa-trophy"></i>
+                <div class="feature-text">
+                    <h4>High Quality</h4>
+                    <p>crafted from top materials</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-check-circle"></i>
+                <div class="feature-text">
+                    <h4>Warranty Protection</h4>
+                    <p>Over 2 years</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-box-open"></i>
+                <div class="feature-text">
+                    <h4>Free Shipping</h4>
+                    <p>Order over 150 $</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-headset"></i>
+                <div class="feature-text">
+                    <h4>24 / 7 Support</h4>
+                    <p>Dedicated support</p>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- App Scripts (ES Modules) -->
+    <script type="module" src="./js/main.js"></script>
+</body>
+
+</html>
